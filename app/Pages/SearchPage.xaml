@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Wardrobe.Controls"
+             xmlns:pages="clr-namespace:Wardrobe.Pages"
+             x:Class="Wardrobe.Pages.SearchPage"
+             SafeAreaEdges="Container">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <controls:PageHeader x:Name="Header" Title="Search" />
+
+        <Border Grid.Row="1" Style="{StaticResource FieldBorder}" Margin="20,0,20,12">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Path Data="M10.5,4 A6.5,6.5 0 1 1 10.49,4 Z M15.5,15.5 L20,20"
+                      WidthRequest="24" HeightRequest="24"
+                      VerticalOptions="Center"
+                      StrokeThickness="2" StrokeLineCap="Round"
+                      Stroke="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                <Entry x:Name="SearchEntry"
+                       Grid.Column="1"
+                       Placeholder="Name, type or color"
+                       ReturnType="Search"
+                       ClearButtonVisibility="WhileEditing"
+                       IsSpellCheckEnabled="False"
+                       TextChanged="OnSearchTextChanged"
+                       Focused="OnSearchFocusChanged"
+                       Unfocused="OnSearchFocusChanged" />
+            </Grid>
+        </Border>
+
+        <CollectionView x:Name="ResultsView"
+                        Grid.Row="2"
+                        SelectionMode="None"
+                        Margin="20,0">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.Footer>
+                <BoxView HeightRequest="24" Color="Transparent" />
+            </CollectionView.Footer>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="24,80" Spacing="8" HorizontalOptions="Center">
+                    <Label x:Name="EmptyTitle"
+                           Text="Nothing found"
+                           FontFamily="OpenSansSemibold"
+                           FontSize="18"
+                           HorizontalOptions="Center" />
+                    <Label x:Name="EmptyText"
+                           Text="Try part of a name, a type like &quot;jeans&quot; or a color like &quot;blue&quot;."
+                           Style="{StaticResource SecondaryLabel}"
+                           HorizontalTextAlignment="Center"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="pages:SearchResult">
+                    <Border Style="{StaticResource Card}" Padding="10">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnResultTapped" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="76,*,Auto" ColumnSpacing="14">
+                            <Border WidthRequest="76"
+                                    HeightRequest="76"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 14"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceVariantLight}, Dark={StaticResource SurfaceVariantDark}}">
+                                <Image Source="{Binding Item.ImagePath}" Aspect="AspectFill" />
+                            </Border>
+
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                                <Label Text="{Binding Item.Name}"
+                                       FontFamily="OpenSansSemibold"
+                                       FontSize="16"
+                                       MaxLines="1"
+                                       LineBreakMode="TailTruncation" />
+                                <HorizontalStackLayout Spacing="6">
+                                    <Ellipse WidthRequest="12"
+                                             HeightRequest="12"
+                                             VerticalOptions="Center"
+                                             IsVisible="{Binding Item.HasColor}"
+                                             Fill="{Binding Item.ColorSwatch}"
+                                             Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}"
+                                             StrokeThickness="1" />
+                                    <Label Text="{Binding Item.Details}"
+                                           Style="{StaticResource SecondaryLabel}"
+                                           FontSize="13"
+                                           MaxLines="1"
+                                           LineBreakMode="TailTruncation" />
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding Location}"
+                                       Style="{StaticResource SecondaryLabel}"
+                                       FontSize="13"
+                                       MaxLines="1"
+                                       LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+
+                            <Path Grid.Column="2"
+                                  Data="M9,5 L16,12 L9,19"
+                                  WidthRequest="24"
+                                  HeightRequest="24"
+                                  VerticalOptions="Center"
+                                  StrokeThickness="2"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  Stroke="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Wardrobe.Controls"
+             x:Class="Wardrobe.Pages.AccountPage"
+             SafeAreaEdges="Container">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <controls:PageHeader Title="Backup"
+                             Subtitle="Wardrobes, clothes and photos" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,4,20,32" Spacing="16">
+
+                <!-- ===== logged out ===== -->
+                <Border x:Name="LoggedOutPanel" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Style="{StaticResource SecondaryLabel}"
+                               Text="Log in to back up your wardrobe. On a new phone, log in with the same username and password to get everything back." />
+
+                        <Label Text="Username" FontFamily="OpenSansSemibold" FontSize="14" Margin="0,8,0,0" />
+                        <Border Style="{StaticResource FieldBorder}">
+                            <Entry x:Name="UsernameEntry" Placeholder="Your username" Keyboard="Plain" MaxLength="32"
+                                   IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                                   Focused="OnFieldFocusChanged" Unfocused="OnFieldFocusChanged" />
+                        </Border>
+
+                        <Label Text="Password" FontFamily="OpenSansSemibold" FontSize="14" Margin="0,8,0,0" />
+                        <Border Style="{StaticResource FieldBorder}">
+                            <Entry x:Name="PasswordEntry" IsPassword="True" Placeholder="At least 8 characters" MaxLength="128"
+                                   Focused="OnFieldFocusChanged" Unfocused="OnFieldFocusChanged" />
+                        </Border>
+
+                        <VerticalStackLayout x:Name="ConfirmPanel" IsVisible="False" Spacing="8">
+                            <Label Text="Repeat password" FontFamily="OpenSansSemibold" FontSize="14" Margin="0,8,0,0" />
+                            <Border Style="{StaticResource FieldBorder}">
+                                <Entry x:Name="ConfirmPasswordEntry" IsPassword="True" Placeholder="Type the same password again"
+                                       MaxLength="128" Focused="OnFieldFocusChanged" Unfocused="OnFieldFocusChanged" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout x:Name="InvitePanel" IsVisible="False" Spacing="8">
+                            <Label Text="Invite code" FontFamily="OpenSansSemibold" FontSize="14" Margin="0,8,0,0" />
+                            <Border Style="{StaticResource FieldBorder}">
+                                <Entry x:Name="InviteEntry" Placeholder="Needed to create an account" Keyboard="Plain"
+                                       MaxLength="64" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                                       Focused="OnFieldFocusChanged" Unfocused="OnFieldFocusChanged" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Label x:Name="ErrorLabel" Style="{StaticResource ErrorLabel}" IsVisible="False" Margin="0,8,0,0" />
+
+                        <Button x:Name="LoginButton" Text="Log in" Margin="0,12,0,0" Clicked="OnLoginClicked" />
+                        <Button x:Name="ModeButton" Text="Create a new account" Style="{StaticResource TonalButton}"
+                                Clicked="OnModeClicked" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ===== logged in ===== -->
+                <VerticalStackLayout x:Name="LoggedInPanel" IsVisible="False" Spacing="12">
+                    <Border Style="{StaticResource Card}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                            <Border x:Name="StatusDot"
+                                    WidthRequest="12" HeightRequest="12"
+                                    StrokeThickness="0" StrokeShape="RoundRectangle 6"
+                                    VerticalOptions="Start" Margin="0,7,0,0" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label x:Name="UserLabel" FontFamily="OpenSansSemibold" FontSize="18" />
+                                <Label x:Name="StatusLabel" Style="{StaticResource SecondaryLabel}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <Button x:Name="BackupButton" Text="Back up now" Clicked="OnBackupClicked" />
+                    <Button Text="Restore from backup" Style="{StaticResource TonalButton}" Clicked="OnRestoreClicked" />
+                    <Button Text="Change password" Style="{StaticResource TonalButton}" Clicked="OnChangePasswordClicked" />
+
+                    <Border x:Name="PasswordPanel" Style="{StaticResource Card}" IsVisible="False">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Current password" FontFamily="OpenSansSemibold" FontSize="14" />
+                            <Border Style="{StaticResource FieldBorder}">
+                                <Entry x:Name="CurrentPasswordEntry" IsPassword="True" MaxLength="128"
+                                       Focused="OnFieldFocusChanged" Unfocused="OnFieldFocusChanged" />
+                            </Border>
+                            <Label Text="New password" FontFamily="OpenSansSemibold" FontSize="14" Margin="0,8,0,0" />
+                            <Border Style="{StaticResource FieldBorder}">
+                                <Entry x:Name="NewPasswordEntry" IsPassword="True" Placeholder="At least 8 characters"
+                                       MaxLength="128" Focused="OnFieldFocusChanged" Unfocused="OnFieldFocusChanged" />
+                            </Border>
+                            <Label Text="Repeat new password" FontFamily="OpenSansSemibold" FontSize="14" Margin="0,8,0,0" />
+                            <Border Style="{StaticResource FieldBorder}">
+                                <Entry x:Name="ConfirmNewPasswordEntry" IsPassword="True" Placeholder="Type the same password again"
+                                       MaxLength="128" Focused="OnFieldFocusChanged" Unfocused="OnFieldFocusChanged" />
+                            </Border>
+                            <Label x:Name="PasswordErrorLabel" Style="{StaticResource ErrorLabel}" IsVisible="False" Margin="0,8,0,0" />
+                            <Button Text="Save new password" Margin="0,12,0,0" Clicked="OnSavePasswordClicked" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Button Text="Log out" Style="{StaticResource DangerButton}" Clicked="OnLogoutClicked" />
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid x:Name="Busy"
+              Grid.RowSpan="2"
+              IsVisible="False"
+              BackgroundColor="{AppThemeBinding Light={StaticResource ScrimLight}, Dark={StaticResource ScrimDark}}">
+            <ActivityIndicator IsRunning="True" HorizontalOptions="Center" VerticalOptions="Center" />
+        </Grid>
+
+        <controls:BottomSheet x:Name="Sheet" Grid.RowSpan="2" />
+    </Grid>
+</ContentPage>

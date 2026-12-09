@@ -1,5 +1,6 @@
 <Solution>
-  <Folder Name="/src/">
-    <Project Path="src/Wardrobe/Wardrobe.csproj" />
+  <Project Path="app/Wardrobe.csproj" />
+  <Folder Name="/server/">
+    <Project Path="server/Wardrobe.Api/Wardrobe.Api.csproj" />
   </Folder>
 </Solution>
