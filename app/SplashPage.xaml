@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Wardrobe.SplashPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="Black">
+    <Grid x:Name="Root" SizeChanged="OnSizeChanged">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnTapped" />
+        </Grid.GestureRecognizers>
+
+        <Image x:Name="Logo" Source="splash_logo" Aspect="AspectFit" Opacity="0"
+               HorizontalOptions="Center" VerticalOptions="Center" />
+        <Label x:Name="VersionLabel" TextColor="DarkRed" FontSize="14" Opacity="0"
+               HorizontalOptions="Center" VerticalOptions="End" Margin="0,0,0,32"
+               InputTransparent="True" />
+        <!-- fades to the app's page colour, then the real UI takes over -->
+        <BoxView x:Name="Wipe" Opacity="0" InputTransparent="True" />
+    </Grid>
+</ContentPage>

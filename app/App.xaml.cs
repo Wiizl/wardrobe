@@ -12,7 +12,7 @@ public partial class App : Application
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(new AppShell());
+		return new Window(new SplashPage());
 	}
 
 	/// <summary>Rebuilds every tab, e.g. after a backup replaced all data.</summary>
