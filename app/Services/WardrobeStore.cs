@@ -58,8 +58,10 @@ public sealed class WardrobeStore(IImageResizer resizer)
 	public string DescribeLocation(ClothingItem item)
 	{
 		var wardrobe = GetWardrobe(item.WardrobeId);
-		var shelf = wardrobe?.FindShelf(item.ShelfId);
-		return wardrobe is null ? "" : shelf is null ? wardrobe.Name : $"{wardrobe.Name} · Shelf {shelf.Name}";
+		if (wardrobe is null)
+			return "";
+		var shelf = wardrobe.ShelfTitle(item.ShelfId);
+		return shelf.Length == 0 ? wardrobe.Name : $"{wardrobe.Name} · {shelf}";
 	}
 
 	/// <summary>
@@ -145,6 +147,62 @@ public sealed class WardrobeStore(IImageResizer resizer)
 		Changed?.Invoke();
 	}
 
+	/// <summary>
+	/// Adds or updates a wardrobe (name, shape and shelf layout). <paramref name="movedShelves"/> maps removed shelf ids
+	/// to the shelf that took their place, so their clothes move along.
+	/// </summary>
+	public async Task SaveWardrobeAsync(WardrobeDefinition wardrobe, IReadOnlyDictionary<string, string> movedShelves)
+	{
+		await _lock.WaitAsync();
+		try
+		{
+			var index = Data.Wardrobes.FindIndex(w => w.Id == wardrobe.Id);
+			if (index >= 0)
+				Data.Wardrobes[index] = wardrobe;
+			else
+				Data.Wardrobes.Add(wardrobe);
+
+			foreach (var item in Data.Items.Where(i => i.WardrobeId == wardrobe.Id))
+			{
+				// follow the chain: a shelf can be removed into one that was removed later
+				var shelfId = item.ShelfId;
+				for (int guard = 0; guard < 100 && movedShelves.TryGetValue(shelfId, out var next); guard++)
+					shelfId = next;
+				item.ShelfId = shelfId;
+			}
+			FixOrphans(Data);
+			await PersistAsync();
+		}
+		finally
+		{
+			_lock.Release();
+		}
+		Changed?.Invoke();
+	}
+
+	/// <summary>Deletes a wardrobe together with its clothes and their photos.</summary>
+	public async Task DeleteWardrobeAsync(string wardrobeId)
+	{
+		List<ClothingItem> removed;
+		await _lock.WaitAsync();
+		try
+		{
+			Data.Wardrobes.RemoveAll(w => w.Id == wardrobeId);
+			removed = Data.Items.Where(i => i.WardrobeId == wardrobeId).ToList();
+			Data.Items.RemoveAll(i => i.WardrobeId == wardrobeId);
+			await PersistAsync();
+		}
+		finally
+		{
+			_lock.Release();
+		}
+		foreach (var item in removed)
+			DeleteImageFile(item.ImageFileName);
+		Changed?.Invoke();
+	}
+
+	public int CountItems(string wardrobeId) => Data.Items.Count(i => i.WardrobeId == wardrobeId);
+
 	/// <summary>The data file's current content plus the photo file names it uses (for uploading a backup).</summary>
 	public async Task<(string Json, HashSet<string> Images)> SnapshotAsync()
 	{
@@ -172,8 +230,8 @@ public sealed class WardrobeStore(IImageResizer resizer)
 		await _lock.WaitAsync();
 		try
 		{
+			Migrate(data);
 			Data = data;
-			AddDefaultWardrobes();
 			await PersistAsync();
 		}
 		finally
@@ -193,7 +251,10 @@ public sealed class WardrobeStore(IImageResizer resizer)
 				Data = await JsonSerializer.DeserializeAsync(stream, WardrobeJsonContext.Default.WardrobeData) ?? new WardrobeData();
 			}
 
-			if (AddDefaultWardrobes() || !File.Exists(DataFilePath))
+			var isNew = !File.Exists(DataFilePath);
+			if (isNew)
+				Data.Wardrobes.AddRange(DefaultWardrobes.Create());
+			if (Migrate(Data) || isNew)
 				await PersistAsync();
 		}
 		finally
@@ -202,19 +263,42 @@ public sealed class WardrobeStore(IImageResizer resizer)
 		}
 	}
 
-	/// <summary>Adds any built-in wardrobe that is not in the data yet. Returns true if something was added.</summary>
-	bool AddDefaultWardrobes()
+	/// <summary>
+	/// Data from app version 1 stored shelves in a fixed grid. Those wardrobes get the same layout as a split tree
+	/// (same shelf ids, so clothes stay where they were); unknown ones get a single shelf. Returns true if changed.
+	/// </summary>
+	static bool Migrate(WardrobeData data)
 	{
-		bool changed = false;
-		foreach (var def in DefaultWardrobes.Create())
+		if (data.Version >= WardrobeData.CurrentVersion)
+			return false;
+
+		var defaults = DefaultWardrobes.Create().ToDictionary(w => w.Id);
+		for (int i = 0; i < data.Wardrobes.Count; i++)
 		{
-			if (Data.Wardrobes.All(w => w.Id != def.Id))
+			var old = data.Wardrobes[i];
+			if (defaults.TryGetValue(old.Id, out var layout))
 			{
-				Data.Wardrobes.Add(def);
-				changed = true;
+				layout.Name = old.Name;
+				data.Wardrobes[i] = layout;
 			}
 		}
-		return changed;
+		FixOrphans(data);
+		data.Version = WardrobeData.CurrentVersion;
+		return true;
+	}
+
+	/// <summary>Items whose wardrobe or shelf no longer exists go to the first shelf of their (or the first) wardrobe.</summary>
+	static void FixOrphans(WardrobeData data)
+	{
+		foreach (var item in data.Items)
+		{
+			var wardrobe = data.Wardrobes.FirstOrDefault(w => w.Id == item.WardrobeId) ?? data.Wardrobes.FirstOrDefault();
+			if (wardrobe is null)
+				continue;
+			item.WardrobeId = wardrobe.Id;
+			if (wardrobe.FindShelf(item.ShelfId) is null)
+				item.ShelfId = wardrobe.Shelves[0].Id;
+		}
 	}
 
 	async Task PersistAsync()

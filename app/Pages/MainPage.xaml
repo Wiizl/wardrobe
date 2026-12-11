@@ -14,19 +14,25 @@
             <VerticalStackLayout Padding="20,4,20,120" Spacing="18">
 
                 <controls:ChipGroup x:Name="WardrobeChips"
-                                    SelectionChanged="OnWardrobeChanged" />
+                                    AddText="New"
+                                    SelectionChanged="OnWardrobeChanged"
+                                    AddTapped="OnNewWardrobeTapped" />
 
-                <Border Style="{StaticResource Card}">
+                <Border x:Name="WardrobeCard" Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="14">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label x:Name="WardrobeName"
-                                   FontFamily="OpenSansSemibold"
-                                   FontSize="18"
-                                   VerticalOptions="Center" />
-                            <Label x:Name="WardrobeInfo"
-                                   Grid.Column="1"
-                                   Style="{StaticResource SecondaryLabel}"
-                                   VerticalOptions="Center" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                <Label x:Name="WardrobeName" FontFamily="OpenSansSemibold" FontSize="18" />
+                                <Label x:Name="WardrobeInfo" Style="{StaticResource SecondaryLabel}" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1"
+                                    Text="Edit"
+                                    Style="{StaticResource TonalButton}"
+                                    Padding="20,0"
+                                    HeightRequest="40"
+                                    MinimumHeightRequest="40"
+                                    VerticalOptions="Center"
+                                    Clicked="OnEditWardrobeClicked" />
                         </Grid>
 
                         <controls:WardrobeLayoutView x:Name="LayoutView"
@@ -35,6 +41,16 @@
                         <Label Text="Tap a shelf to see what's on it"
                                Style="{StaticResource SecondaryLabel}"
                                HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- No wardrobes (all deleted) -->
+                <Border x:Name="EmptyCard" Style="{StaticResource Card}" IsVisible="False">
+                    <VerticalStackLayout Spacing="8" Padding="8,24">
+                        <Label Text="No wardrobes yet" FontFamily="OpenSansSemibold" FontSize="18" HorizontalOptions="Center" />
+                        <Label Text="Create one and draw its shelves, then add your clothes."
+                               Style="{StaticResource SecondaryLabel}" HorizontalTextAlignment="Center" HorizontalOptions="Center" />
+                        <Button Text="Create a wardrobe" Margin="0,16,0,0" HorizontalOptions="Center" Clicked="OnNewWardrobeClicked" />
                     </VerticalStackLayout>
                 </Border>
 

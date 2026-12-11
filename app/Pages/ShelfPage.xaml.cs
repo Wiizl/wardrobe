@@ -21,9 +21,8 @@ public partial class ShelfPage : ContentPage
 		InitializeComponent();
 
 		var wardrobe = store.GetWardrobe(wardrobeId);
-		var shelf = wardrobe?.FindShelf(shelfId);
 		_wardrobeName = wardrobe?.Name ?? "";
-		Header.Title = shelf is null ? "Shelf" : $"Shelf {shelf.Name}";
+		Header.Title = wardrobe?.FindShelf(shelfId) is null ? "Shelf" : wardrobe.ShelfTitle(shelfId);
 	}
 
 	protected override void OnAppearing()

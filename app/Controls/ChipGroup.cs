@@ -11,6 +11,11 @@ public sealed class ChipGroup : ContentView
 
 	public event EventHandler<string>? SelectionChanged;
 
+	/// <summary>Raised by the trailing "+ New" chip (shown when <see cref="AddText"/> is set).</summary>
+	public event EventHandler? AddTapped;
+
+	public string AddText { get; set; } = "";
+
 	public ChipGroup()
 	{
 		Content = new ScrollView
@@ -48,6 +53,29 @@ public sealed class ChipGroup : ContentView
 			_chips.Add((key, chip, label));
 			_stack.Children.Add(chip);
 			ApplyStyle(chip, label, key == selectedKey);
+		}
+
+		if (!string.IsNullOrEmpty(AddText))
+		{
+			var add = new Border
+			{
+				StrokeShape = new RoundRectangle { CornerRadius = 20 },
+				StrokeThickness = 0,
+				Padding = new Thickness(14, 10, 18, 10),
+				Content = new HorizontalStackLayout
+				{
+					Spacing = 6,
+					Children =
+					{
+						Icons.Create(Icons.Plus, Theme.Accent, size: 18),
+						new Label { Text = AddText, FontFamily = Theme.FontSemibold, FontSize = 14, VerticalOptions = LayoutOptions.Center }
+							.SetColor(Label.TextColorProperty, Theme.Accent),
+					},
+				},
+			}.SetColor(BackgroundColorProperty, Theme.AccentSoft);
+			add.OnTapped(() => AddTapped?.Invoke(this, EventArgs.Empty));
+			SemanticProperties.SetDescription(add, AddText);
+			_stack.Children.Add(add);
 		}
 	}
 

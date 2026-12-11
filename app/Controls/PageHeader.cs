@@ -33,6 +33,9 @@ public sealed class PageHeader : ContentView
 
 	public event EventHandler? ActionTapped;
 
+	/// <summary>When handled, the back button raises this instead of going back (e.g. to ask about unsaved changes).</summary>
+	public event EventHandler? BackTapped;
+
 	public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
 	public string Subtitle { get => (string)GetValue(SubtitleProperty); set => SetValue(SubtitleProperty, value); }
 	public bool ShowBack { get => (bool)GetValue(ShowBackProperty); set => SetValue(ShowBackProperty, value); }
@@ -51,7 +54,13 @@ public sealed class PageHeader : ContentView
 			IsVisible = false,
 			Content = Icons.Create(Icons.Back, Theme.TextPrimary),
 		}.SetColor(BackgroundColorProperty, Theme.Surface);
-		_back.OnTapped(async () => await Shell.Current.Navigation.PopAsync());
+		_back.OnTapped(async () =>
+		{
+			if (BackTapped is { } handler)
+				handler(this, EventArgs.Empty);
+			else
+				await Shell.Current.Navigation.PopAsync();
+		});
 		SemanticProperties.SetDescription(_back, "Back");
 
 		_title = new Label

@@ -3,8 +3,8 @@ using Wardrobe.Models;
 namespace Wardrobe.Services;
 
 /// <summary>
-/// Built-in wardrobe layouts. Any layout listed here whose Id is missing from the data file
-/// is added on startup, so new wardrobes can be shipped by adding them to this list.
+/// Starting wardrobes. They are only created on the very first start (or when a wardrobe from an older
+/// version of the app has no layout yet); after that the user edits, adds and deletes wardrobes freely.
 /// </summary>
 public static class DefaultWardrobes
 {
@@ -14,35 +14,26 @@ public static class DefaultWardrobes
 		yield return NarrowWardrobe();
 	}
 
-	/// <summary>Narrow wardrobe: 5 shelves stacked vertically (1 at the top).</summary>
-	static WardrobeDefinition NarrowWardrobe()
+	/// <summary>Layout for a new wardrobe the user adds: one column of 4 shelves.</summary>
+	public static WardrobeDefinition NewWardrobe(string name) => new()
 	{
-		const int shelfCount = 5;
-		var w = new WardrobeDefinition
-		{
-			Id = "narrow",
-			Name = "Narrow wardrobe",
-			ColumnWeights = [1],
-			RowWeights = Enumerable.Repeat(1.0, shelfCount).ToList(),
-			AspectRatio = 0.5,
-		};
+		Name = name,
+		AspectRatio = 0.75,
+		Root = LayoutNode.Split(SplitDirection.Stacked,
+			LayoutNode.NewShelf(), LayoutNode.NewShelf(), LayoutNode.NewShelf(), LayoutNode.NewShelf()),
+	};
 
-		for (int i = 0; i < shelfCount; i++)
-		{
-			w.Shelves.Add(new Shelf
-			{
-				Id = $"narrow-{i + 1}",
-				Name = (i + 1).ToString(),
-				Row = i,
-				Column = 0,
-			});
-		}
-
-		return w;
-	}
+	/// <summary>Narrow wardrobe: 5 shelves stacked vertically.</summary>
+	static WardrobeDefinition NarrowWardrobe() => new()
+	{
+		Id = "narrow",
+		Name = "Narrow wardrobe",
+		AspectRatio = 0.5,
+		Root = LayoutNode.Split(SplitDirection.Stacked,
+			Enumerable.Range(1, 5).Select(i => Shelf($"narrow-{i}")).ToArray()),
+	};
 
 	/// <summary>
-	/// Layout:
 	/// ┌──────────────┬────────────┐
 	/// │      1       │     3      │
 	/// ├──────────────┼─────┬──────┤
@@ -54,41 +45,27 @@ public static class DefaultWardrobes
 	/// │              ├─────┼──────┤
 	/// │              │ 10  │ 11   │
 	/// └──────────────┴─────┴──────┘
+	/// (shelf ids main-1 … main-11 as drawn)
 	/// </summary>
 	static WardrobeDefinition MainWardrobe()
 	{
-		var w = new WardrobeDefinition
+		static LayoutNode Row(int left, int right) =>
+			LayoutNode.Split(SplitDirection.SideBySide, Shelf($"main-{left}"), Shelf($"main-{right}"));
+
+		var leftColumn = LayoutNode.Split(SplitDirection.Stacked, Shelf("main-1"), Shelf("main-2", 4));
+		leftColumn.Weight = 2;
+		var rightColumn = LayoutNode.Split(SplitDirection.Stacked,
+			Shelf("main-3"), Row(4, 5), Row(6, 7), Row(8, 9), Row(10, 11));
+		rightColumn.Weight = 2;
+
+		return new WardrobeDefinition
 		{
 			Id = "main",
 			Name = "Main wardrobe",
-			ColumnWeights = [2, 1, 1],
-			RowWeights = [1, 1, 1, 1, 1],
 			AspectRatio = 570.0 / 370.0,
+			Root = LayoutNode.Split(SplitDirection.SideBySide, leftColumn, rightColumn),
 		};
-
-		void Add(int number, int row, int col, int rowSpan = 1, int colSpan = 1) =>
-			w.Shelves.Add(new Shelf
-			{
-				Id = $"main-{number}",
-				Name = number.ToString(),
-				Row = row,
-				Column = col,
-				RowSpan = rowSpan,
-				ColumnSpan = colSpan,
-			});
-
-		Add(1, 0, 0);
-		Add(2, 1, 0, rowSpan: 4);
-		Add(3, 0, 1, colSpan: 2);
-		Add(4, 1, 1);
-		Add(5, 1, 2);
-		Add(6, 2, 1);
-		Add(7, 2, 2);
-		Add(8, 3, 1);
-		Add(9, 3, 2);
-		Add(10, 4, 1);
-		Add(11, 4, 2);
-
-		return w;
 	}
+
+	static LayoutNode Shelf(string id, double weight = 1) => new() { Id = id, Weight = weight };
 }

@@ -62,7 +62,7 @@ public partial class ItemEditPage : ContentPage
 		var shelf = wardrobe?.FindShelf(_item.ShelfId);
 		ShelfLabel.Text = shelf is null
 			? "Tap the shelf where this item goes"
-			: $"Shelf {shelf.Name} · tap another shelf to move it";
+			: $"{wardrobe!.ShelfTitle(shelf.Id)} · tap another shelf to move it";
 	}
 
 	async void OnTypeTapped(object? sender, EventArgs e)

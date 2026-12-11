@@ -46,6 +46,10 @@ public partial class MainPage : ContentPage
 		Header.Subtitle = total == 1 ? "1 item in total" : $"{total} items in total";
 
 		var selectedId = _store.SelectedWardrobeId;
+		var hasWardrobes = _store.Wardrobes.Count > 0;
+		WardrobeCard.IsVisible = hasWardrobes;
+		EmptyCard.IsVisible = !hasWardrobes;
+		AddButton.IsVisible = hasWardrobes;
 		WardrobeChips.SetItems(_store.Wardrobes.Select(w => (w.Id, w.Name)), selectedId);
 		ShowWardrobe(selectedId);
 	}
@@ -59,7 +63,7 @@ public partial class MainPage : ContentPage
 		WardrobeName.Text = wardrobe?.Name ?? "";
 		WardrobeInfo.Text = wardrobe is null
 			? ""
-			: $"{wardrobe.Shelves.Count} shelves · {items} {(items == 1 ? "item" : "items")}";
+			: $"{wardrobe.Shelves.Count} {(wardrobe.Shelves.Count == 1 ? "shelf" : "shelves")} · {items} {(items == 1 ? "item" : "items")}";
 		LayoutView.SetWardrobe(wardrobe, counts);
 	}
 
@@ -73,6 +77,17 @@ public partial class MainPage : ContentPage
 	{
 		await Navigation.PushAsync(new ShelfPage(_store, _store.SelectedWardrobeId, shelfId));
 	}
+
+	async void OnEditWardrobeClicked(object? sender, EventArgs e)
+	{
+		if (_store.GetWardrobe(_store.SelectedWardrobeId) is { } wardrobe)
+			await Navigation.PushAsync(new WardrobeEditorPage(_store, wardrobe));
+	}
+
+	void OnNewWardrobeTapped(object? sender, EventArgs e) => OnNewWardrobeClicked(sender, e);
+
+	async void OnNewWardrobeClicked(object? sender, EventArgs e) =>
+		await Navigation.PushAsync(new WardrobeEditorPage(_store, null));
 
 	async void OnAddClicked()
 	{

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Wardrobe.Controls"
+             x:Class="Wardrobe.Pages.WardrobeEditorPage"
+             SafeAreaEdges="Container">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <controls:PageHeader x:Name="Header"
+                             ShowBack="True"
+                             ActionIsDestructive="True"
+                             BackTapped="OnBackTapped"
+                             ActionTapped="OnDeleteClicked" />
+
+        <ScrollView x:Name="Scroller" Grid.Row="1">
+            <VerticalStackLayout Padding="20,4,20,24" Spacing="16">
+
+                <!-- Name + shape -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Name" FontFamily="OpenSansSemibold" FontSize="14" />
+                        <Border x:Name="NameBorder" Style="{StaticResource FieldBorder}">
+                            <Entry x:Name="NameEntry"
+                                   Placeholder="e.g. Bedroom wardrobe"
+                                   MaxLength="40"
+                                   TextChanged="OnNameChanged"
+                                   Focused="OnEntryFocusChanged"
+                                   Unfocused="OnEntryFocusChanged" />
+                        </Border>
+
+                        <Label Text="Shape" FontFamily="OpenSansSemibold" FontSize="14" Margin="0,8,0,0" />
+                        <controls:ChipGroup x:Name="ShapeChips" SelectionChanged="OnShapeChanged" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Layout -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Shelves" Style="{StaticResource SectionLabel}" VerticalOptions="Center" />
+                            <Button x:Name="UndoButton"
+                                    Grid.Column="1"
+                                    Text="Undo"
+                                    Style="{StaticResource TonalButton}"
+                                    Padding="18,0"
+                                    HeightRequest="40"
+                                    MinimumHeightRequest="40"
+                                    IsEnabled="False"
+                                    Clicked="OnUndoClicked" />
+                        </Grid>
+                        <Label x:Name="HintLabel" Style="{StaticResource SecondaryLabel}" />
+                        <controls:WardrobeLayoutView x:Name="LayoutView"
+                                                     ShowShelfNames="True"
+                                                     ShelfTapped="OnShelfTapped" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Selected shelf -->
+                <Border x:Name="ShelfPanel" Style="{StaticResource Card}" IsVisible="False">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label x:Name="ShelfTitle" FontFamily="OpenSansSemibold" FontSize="18" VerticalOptions="Center" />
+                            <Label x:Name="ShelfCount" Grid.Column="1" Style="{StaticResource SecondaryLabel}" VerticalOptions="Center" />
+                        </Grid>
+
+                        <Label Text="Divide into two" FontFamily="OpenSansSemibold" FontSize="14" Margin="0,4,0,0" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <Button Text="Side by side" Style="{StaticResource TonalButton}" Clicked="OnSplitSideBySideClicked" />
+                            <Button Grid.Column="1" Text="Top &amp; bottom" Style="{StaticResource TonalButton}" Clicked="OnSplitStackedClicked" />
+                        </Grid>
+
+                        <Grid x:Name="WidthRow" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" Margin="0,4,0,0">
+                            <Label Text="Width" FontFamily="OpenSansSemibold" FontSize="14" VerticalOptions="Center" />
+                            <Button Grid.Column="1" Text="Narrower" Style="{StaticResource TonalButton}" Padding="16,0" Clicked="OnNarrowerClicked" />
+                            <Button Grid.Column="2" Text="Wider" Style="{StaticResource TonalButton}" Padding="16,0" Clicked="OnWiderClicked" />
+                        </Grid>
+                        <Grid x:Name="HeightRow" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                            <Label Text="Height" FontFamily="OpenSansSemibold" FontSize="14" VerticalOptions="Center" />
+                            <Button Grid.Column="1" Text="Shorter" Style="{StaticResource TonalButton}" Padding="16,0" Clicked="OnShorterClicked" />
+                            <Button Grid.Column="2" Text="Taller" Style="{StaticResource TonalButton}" Padding="16,0" Clicked="OnTallerClicked" />
+                        </Grid>
+
+                        <Label Text="Shelf name (optional)" FontFamily="OpenSansSemibold" FontSize="14" Margin="0,4,0,0" />
+                        <Border Style="{StaticResource FieldBorder}">
+                            <Entry x:Name="ShelfNameEntry"
+                                   MaxLength="24"
+                                   TextChanged="OnShelfNameChanged"
+                                   Focused="OnEntryFocusChanged"
+                                   Unfocused="OnEntryFocusChanged" />
+                        </Border>
+
+                        <Button x:Name="RemoveButton"
+                                Text="Remove this shelf"
+                                Style="{StaticResource DangerButton}"
+                                Margin="0,4,0,0"
+                                Clicked="OnRemoveClicked" />
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Sticky save bar -->
+        <Border Grid.Row="2"
+                StrokeThickness="0"
+                Padding="20,12,20,16"
+                BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+            <VerticalStackLayout Spacing="8">
+                <Label x:Name="ErrorLabel" Style="{StaticResource ErrorLabel}" IsVisible="False" />
+                <Button x:Name="SaveButton" Text="Save wardrobe" Clicked="OnSaveClicked" />
+            </VerticalStackLayout>
+        </Border>
+
+        <controls:BottomSheet x:Name="Sheet" Grid.RowSpan="3" />
+    </Grid>
+</ContentPage>

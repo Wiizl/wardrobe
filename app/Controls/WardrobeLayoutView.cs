@@ -5,16 +5,18 @@ namespace Wardrobe.Controls;
 
 /// <summary>
 /// Draws a wardrobe's shelf layout and raises <see cref="ShelfTapped"/> when a shelf is tapped.
-/// Used both for browsing (main page) and for choosing a shelf (item editor).
+/// Used for browsing (main page), choosing a shelf (item editor) and editing the layout (layout editor).
 /// </summary>
 public sealed class WardrobeLayoutView : ContentView
 {
 	/// <summary>Tall (narrow) layouts are capped at this height and centered instead of filling the width.</summary>
 	const double MaxLayoutHeight = 460;
 
-	readonly Grid _grid = new() { ColumnSpacing = 6, RowSpacing = 6 };
+	const double Gap = 6;
+
+	readonly ContentView _content = new();
 	readonly Border _frame;
-	readonly Dictionary<string, (Border View, Span Number, Span Caption, int Count)> _shelfViews = [];
+	readonly Dictionary<string, (Border View, Label Text, int Count)> _shelfViews = [];
 
 	WardrobeDefinition? _wardrobe;
 	IReadOnlyDictionary<string, int> _counts = new Dictionary<string, int>();
@@ -30,7 +32,7 @@ public sealed class WardrobeLayoutView : ContentView
 			StrokeThickness = 0,
 			StrokeShape = new RoundRectangle { CornerRadius = 16 },
 			Padding = 6,
-			Content = _grid,
+			Content = _content,
 		}.SetColor(BackgroundColorProperty, Theme.ShelfFrame);
 	}
 
@@ -41,7 +43,7 @@ public sealed class WardrobeLayoutView : ContentView
 		{
 			_selectedShelfId = value;
 			foreach (var (id, shelf) in _shelfViews)
-				ApplyStyle(shelf.View, shelf.Number, shelf.Caption, shelf.Count, id == value);
+				ApplyStyle(shelf.View, shelf.Text, id == value);
 		}
 	}
 
@@ -79,73 +81,103 @@ public sealed class WardrobeLayoutView : ContentView
 			_frame.WidthRequest = frameWidth;
 	}
 
+	/// <summary>Layout editor mode: every shelf shows its number or name (with the item count below).</summary>
+	public bool ShowShelfNames { get; set; }
+
 	void Rebuild()
 	{
-		_grid.Children.Clear();
-		_grid.RowDefinitions.Clear();
-		_grid.ColumnDefinitions.Clear();
 		_shelfViews.Clear();
-
-		if (_wardrobe is null)
-			return;
-
-		foreach (var w in _wardrobe.ColumnWeights)
-			_grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(w, GridUnitType.Star)));
-		foreach (var h in _wardrobe.RowWeights)
-			_grid.RowDefinitions.Add(new RowDefinition(new GridLength(h, GridUnitType.Star)));
-
-		foreach (var shelf in _wardrobe.Shelves)
-		{
-			var view = CreateShelfView(shelf);
-			Grid.SetRow(view, shelf.Row);
-			Grid.SetColumn(view, shelf.Column);
-			Grid.SetRowSpan(view, Math.Max(1, shelf.RowSpan));
-			Grid.SetColumnSpan(view, Math.Max(1, shelf.ColumnSpan));
-			_grid.Children.Add(view);
-		}
+		_content.Content = _wardrobe is null ? null : CreateNodeView(_wardrobe.Root);
 	}
 
-	Border CreateShelfView(Shelf shelf)
+	View CreateNodeView(LayoutNode node)
+	{
+		if (node.IsShelf)
+			return CreateShelfView(node);
+
+		var grid = new Grid { ColumnSpacing = Gap, RowSpacing = Gap };
+		for (int i = 0; i < node.Children.Count; i++)
+		{
+			var child = node.Children[i];
+			var size = new GridLength(Math.Max(0.05, child.Weight), GridUnitType.Star);
+			var view = CreateNodeView(child);
+			if (node.Direction == SplitDirection.SideBySide)
+			{
+				grid.ColumnDefinitions.Add(new ColumnDefinition(size));
+				Grid.SetColumn(view, i);
+			}
+			else
+			{
+				grid.RowDefinitions.Add(new RowDefinition(size));
+				Grid.SetRow(view, i);
+			}
+			grid.Children.Add(view);
+		}
+		return grid;
+	}
+
+	Border CreateShelfView(LayoutNode shelf)
 	{
 		_counts.TryGetValue(shelf.Id, out var count);
+		var countText = count == 1 ? "1 item" : $"{count} items";
+		var hasName = !string.IsNullOrWhiteSpace(shelf.Name);
+		var title = _wardrobe!.ShelfName(shelf.Id);
 
-		var number = new Span { Text = count.ToString(), FontFamily = Theme.FontSemibold, FontSize = 16 };
-		var caption = new Span { Text = count == 1 ? " item" : " items", FontFamily = Theme.FontRegular, FontSize = 12 };
+		var text = new FormattedString();
+		if (ShowShelfNames || hasName)
+		{
+			// "3" / "Shoes" on top, item count below
+			text.Spans.Add(new Span { Text = title, FontFamily = Theme.FontSemibold, FontSize = hasName ? 13 : 16 });
+			if (count > 0 || !ShowShelfNames)   // the editor leaves out "0 items" to keep small shelves readable
+				text.Spans.Add(new Span { Text = "\n" + countText, FontFamily = Theme.FontRegular, FontSize = 11 });
+		}
+		else
+		{
+			text.Spans.Add(new Span { Text = count.ToString(), FontFamily = Theme.FontSemibold, FontSize = 16 });
+			text.Spans.Add(new Span { Text = count == 1 ? " item" : " items", FontFamily = Theme.FontRegular, FontSize = 12 });
+		}
 
+		var label = new Label
+		{
+			FormattedText = text,
+			HorizontalOptions = LayoutOptions.Center,
+			VerticalOptions = LayoutOptions.Center,
+			HorizontalTextAlignment = TextAlignment.Center,
+			LineBreakMode = LineBreakMode.TailTruncation,
+			MaxLines = 3,
+		};
 		var border = new Border
 		{
 			StrokeThickness = 0,
 			StrokeShape = new RoundRectangle { CornerRadius = 11 },
 			Padding = 2,
-			Content = new Label
-			{
-				FormattedText = new FormattedString { Spans = { number, caption } },
-				HorizontalOptions = LayoutOptions.Center,
-				VerticalOptions = LayoutOptions.Center,
-				HorizontalTextAlignment = TextAlignment.Center,
-			},
+			MinimumHeightRequest = 24,
+			MinimumWidthRequest = 24,
+			Content = label,
 		};
-		ApplyStyle(border, number, caption, count, shelf.Id == _selectedShelfId);
+		_shelfViews[shelf.Id] = (border, label, count);
+		ApplyStyle(border, label, shelf.Id == _selectedShelfId);
 		border.OnTapped(() => ShelfTapped?.Invoke(this, shelf.Id));
-		SemanticProperties.SetDescription(border, $"Shelf {shelf.Name}, {count} items");
-
-		_shelfViews[shelf.Id] = (border, number, caption, count);
+		SemanticProperties.SetDescription(border, $"{_wardrobe.ShelfTitle(shelf.Id)}, {countText}");
 		return border;
 	}
 
-	static void ApplyStyle(Border border, Span number, Span caption, int count, bool selected)
+	void ApplyStyle(Border border, Label label, bool selected)
 	{
+		var spans = label.FormattedText.Spans;
+		int count = _shelfViews.Values.FirstOrDefault(v => v.View == border).Count;
 		if (selected)
 		{
 			border.SetColor(BackgroundColorProperty, Theme.Accent);
-			number.SetColor(Span.TextColorProperty, Theme.OnAccent);
-			caption.SetColor(Span.TextColorProperty, Theme.OnAccent);
+			foreach (var span in spans)
+				span.SetColor(Span.TextColorProperty, Theme.OnAccent);
 		}
 		else
 		{
 			border.SetColor(BackgroundColorProperty, Theme.Shelf);
-			number.SetColor(Span.TextColorProperty, count > 0 ? Theme.TextPrimary : Theme.TextSecondary);
-			caption.SetColor(Span.TextColorProperty, Theme.TextSecondary);
+			spans[0].SetColor(Span.TextColorProperty, count > 0 || ShowShelfNames ? Theme.TextPrimary : Theme.TextSecondary);
+			for (int i = 1; i < spans.Count; i++)
+				spans[i].SetColor(Span.TextColorProperty, Theme.TextSecondary);
 		}
 	}
 }

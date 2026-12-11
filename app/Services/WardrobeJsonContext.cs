@@ -7,6 +7,7 @@ namespace Wardrobe.Services;
 [JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
 	UseStringEnumConverter = true)]
 [JsonSerializable(typeof(WardrobeData))]
+[JsonSerializable(typeof(WardrobeDefinition))]
 internal sealed partial class WardrobeJsonContext : JsonSerializerContext
 {
 }
