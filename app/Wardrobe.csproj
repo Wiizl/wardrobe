@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <ApplicationTitle>Hanger management</ApplicationTitle>
-    <ApplicationId>com.wiizl.wardrobe</ApplicationId>
+    <ApplicationId>com.wiizl.hanger</ApplicationId>
     <ApplicationDisplayVersion>1.1</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
