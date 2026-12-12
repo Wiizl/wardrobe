@@ -1,17 +1,22 @@
 # wardrobe
-Wardrobe management – .NET 10 MAUI Android app.
+Wardrobe management – .NET 10 MAUI Android app ("Hanger Management") with an optional backup API.
 
 ## Build / run
 ```
 dotnet build Wardrobe.slnx
-dotnet build src/Wardrobe/Wardrobe.csproj -t:Run -f net10.0-android   # deploy to running emulator/device
+dotnet build app/Wardrobe.csproj -t:Run -f net10.0-android   # deploy to running emulator/device
 ```
+The backup API is in `server/` – see `server/README.md`.
 
-## Structure
-- `Models/` – `WardrobeDefinition` (grid-based shelf layout), `Shelf`, `ClothingItem`, `WardrobeData` (JSON root).
+## Structure (app/)
+- `Models/` – `WardrobeDefinition` (shelf layout as a tree of splits), `ClothingItem`, `ClothingTypes` (grouped type list),
+  `WardrobeData` (JSON root, also holds the color scheme).
 - `Services/WardrobeStore.cs` – loads/saves the single JSON file (`<AppData>/wardrobe.json`), images in `<AppData>/images/`.
-- `Services/DefaultWardrobes.cs` – built-in layouts; add a new `WardrobeDefinition` here to ship another wardrobe
-  (it is merged into the data file on next start and appears in the wardrobe dropdown).
-- `Platforms/Android/AndroidImageResizer.cs` – resizes photos to fit 512×512 (aspect ratio kept, EXIF rotation applied).
-- `Controls/WardrobeLayoutView.cs` – draws the layout; used for browsing and for choosing a shelf.
-- `Pages/` – main (wardrobe dropdown + layout), shelf (item list), item editor (add / edit / move / delete).
+- `Services/CloudSync.cs` – login and backup/restore against the API.
+- `Services/ColorSchemes.cs` – red (default) or system color scheme; palette in `Resources/Styles/Colors.xaml`.
+- `Services/DefaultWardrobes.cs` – the wardrobes created on first start and the template for new ones.
+- `Controls/` – custom controls (wardrobe drawing, chips, bottom sheet, switches...).
+- `Pages/` – wardrobe, shelf, item editor, wardrobe layout editor, search, backup.
+- `Platforms/Android/Updates/` – update check: asks Google Play (In-App Updates API) about once an hour in the background
+  and notifies when a new version is out, and shows Play's update screen when the app is opened.
+  Works only for installs from Play, not debug builds.

@@ -10,6 +10,9 @@ public sealed class ClothingItem
 	public ClothingColor? Color { get; set; }
 	public string Type { get; set; } = "";
 
+	/// <summary>Optional free text: size, care instructions, where it came from...</summary>
+	public string Notes { get; set; } = "";
+
 	/// <summary>File name inside the app's images folder (not a full path).</summary>
 	public string? ImageFileName { get; set; }
 

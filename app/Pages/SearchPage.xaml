@@ -19,7 +19,7 @@
                       Stroke="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
                 <Entry x:Name="SearchEntry"
                        Grid.Column="1"
-                       Placeholder="Name, type or color"
+                       Placeholder="Name, type, color or notes"
                        ReturnType="Search"
                        ClearButtonVisibility="WhileEditing"
                        IsSpellCheckEnabled="False"

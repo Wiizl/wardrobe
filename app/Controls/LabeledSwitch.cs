@@ -85,7 +85,7 @@ public sealed class LabeledSwitch : ContentView
 
 		double x = on ? KnobTravel : 0;
 		if (animate)
-			_ = _knob.TranslateTo(x, 0, 160, Easing.CubicOut);
+			_ = _knob.TranslateToAsync(x, 0, 160, Easing.CubicOut);
 		else
 			_knob.TranslationX = x;
 	}

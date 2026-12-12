@@ -82,6 +82,7 @@ public sealed class WardrobeStore(IImageResizer resizer)
 		static bool Has(string? text, string w) => text?.Contains(w, StringComparison.CurrentCultureIgnoreCase) == true;
 		return Has(item.Name, word)
 			|| Has(item.Type, word)
+			|| Has(item.Notes, word)
 			|| (item.Color is { } c && (Has(ClothingColors.DisplayName(c), word) || Has(c.ToString(), word)));
 	}
 

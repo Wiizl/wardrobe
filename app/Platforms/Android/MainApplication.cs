@@ -17,4 +17,10 @@ public class MainApplication : MauiApplication
 	}
 
 	protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
+
+	public override void OnCreate()
+	{
+		base.OnCreate();
+		Updates.UpdateCheck.Schedule(this);   // background check for a newer version in Google Play
+	}
 }

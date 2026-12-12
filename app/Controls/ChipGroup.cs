@@ -16,14 +16,21 @@ public sealed class ChipGroup : ContentView
 
 	public string AddText { get; set; } = "";
 
+	readonly Grid _root = new() { ColumnSpacing = 8 };
+	View? _addChip;
+
 	public ChipGroup()
 	{
-		Content = new ScrollView
+		// the chips scroll; the "+ New" chip (if any) is pinned on the right so it is always fully visible
+		_root.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+		_root.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+		_root.Add(new ScrollView
 		{
 			Orientation = ScrollOrientation.Horizontal,
 			HorizontalScrollBarVisibility = ScrollBarVisibility.Never,
 			Content = _stack,
-		};
+		});
+		Content = _root;
 	}
 
 	public void SetItems(IEnumerable<(string Key, string Text)> items, string? selectedKey)
@@ -55,13 +62,13 @@ public sealed class ChipGroup : ContentView
 			ApplyStyle(chip, label, key == selectedKey);
 		}
 
-		if (!string.IsNullOrEmpty(AddText))
+		if (!string.IsNullOrEmpty(AddText) && _addChip is null)
 		{
 			var add = new Border
 			{
 				StrokeShape = new RoundRectangle { CornerRadius = 20 },
 				StrokeThickness = 0,
-				Padding = new Thickness(14, 10, 18, 10),
+				Padding = new Thickness(14, 8, 18, 8),
 				Content = new HorizontalStackLayout
 				{
 					Spacing = 6,
@@ -75,7 +82,8 @@ public sealed class ChipGroup : ContentView
 			}.SetColor(BackgroundColorProperty, Theme.AccentSoft);
 			add.OnTapped(() => AddTapped?.Invoke(this, EventArgs.Empty));
 			SemanticProperties.SetDescription(add, AddText);
-			_stack.Children.Add(add);
+			_addChip = add;
+			_root.Add(add, 1);
 		}
 	}
 

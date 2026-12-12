@@ -17,8 +17,13 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
 
-		// Entries are drawn inside our own rounded field, so remove Android's underline.
+		// Entries and editors are drawn inside our own rounded field, so remove Android's underline.
 		Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("Borderless", (handler, _) =>
+		{
+			handler.PlatformView.BackgroundTintList =
+				Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+		});
+		Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("Borderless", (handler, _) =>
 		{
 			handler.PlatformView.BackgroundTintList =
 				Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);

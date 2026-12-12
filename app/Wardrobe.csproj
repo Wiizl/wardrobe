@@ -8,8 +8,8 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>Hanger management</ApplicationTitle>
     <ApplicationId>com.wiizl.hanger</ApplicationId>
-    <ApplicationDisplayVersion>1.2</ApplicationDisplayVersion>
-    <ApplicationVersion>2</ApplicationVersion>
+    <ApplicationDisplayVersion>1.4</ApplicationDisplayVersion>
+    <ApplicationVersion>4</ApplicationVersion>
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
     <TargetFrameworks>net10.0-android</TargetFrameworks>
   </PropertyGroup>
@@ -47,6 +47,14 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+		<!-- update check (Platforms/Android/Updates): Play's In-App Updates API + a periodic background job -->
+		<PackageReference Include="Xamarin.Google.Android.Play.App.Update" Version="2.1.0.20" />
+		<PackageReference Include="Xamarin.AndroidX.Work.Runtime" Version="2.12.0" />
+		<!-- the packages above pull newer AndroidX libraries than MAUI does; these keep each "-ktx"/companion
+		     package on the same version as its main package, otherwise the build fails with "Type ... is defined multiple times" -->
+		<PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.0" />
+		<PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.6.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Process" Version="2.11.0.1" />
 	</ItemGroup>
 
 </Project>

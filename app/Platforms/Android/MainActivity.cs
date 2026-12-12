@@ -17,6 +17,13 @@ public class MainActivity : MauiAppCompatActivity
 	{
 		base.OnCreate(savedInstanceState);
 		ApplySystemBars();
+		Updates.UpdateCheck.RequestNotificationPermission(this);
+	}
+
+	protected override void OnResume()
+	{
+		base.OnResume();
+		Updates.UpdateCheck.CheckOnResume(this);   // shows Play's update screen when a new version is out
 	}
 
 	public override void OnConfigurationChanged(Configuration newConfig)

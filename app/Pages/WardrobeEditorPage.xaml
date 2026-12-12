@@ -22,6 +22,7 @@
                         <Label Text="Name" FontFamily="OpenSansSemibold" FontSize="14" />
                         <Border x:Name="NameBorder" Style="{StaticResource FieldBorder}">
                             <Entry x:Name="NameEntry"
+                                   Keyboard="Text"
                                    Placeholder="e.g. Bedroom wardrobe"
                                    MaxLength="40"
                                    TextChanged="OnNameChanged"
@@ -84,6 +85,7 @@
                         <Label Text="Shelf name (optional)" FontFamily="OpenSansSemibold" FontSize="14" Margin="0,4,0,0" />
                         <Border Style="{StaticResource FieldBorder}">
                             <Entry x:Name="ShelfNameEntry"
+                                   Keyboard="Text"
                                    MaxLength="24"
                                    TextChanged="OnShelfNameChanged"
                                    Focused="OnEntryFocusChanged"

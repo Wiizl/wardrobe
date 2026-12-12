@@ -120,6 +120,67 @@ public sealed class BottomSheet : ContentView
 		return tcs.Task;
 	}
 
+	/// <summary>
+	/// Shows options as wrapping chips under group headings, so a long list fits on one screen without scrolling.
+	/// Returns the chosen option or null when dismissed.
+	/// </summary>
+	public Task<string?> ShowChipGroupsAsync(string title, IEnumerable<(string Group, IReadOnlyList<string> Options)> groups, string? selected)
+	{
+		var tcs = new TaskCompletionSource<string?>();
+		int v = Prepare(title);
+		_cancel = () => Finish(tcs, null, v);
+
+		var list = new VerticalStackLayout { Spacing = 6 };
+		foreach (var (group, options) in groups)
+		{
+			if (options.Count == 0)
+				continue;
+			list.Children.Add(new Label
+			{
+				Text = group.ToUpperInvariant(),
+				FontFamily = Theme.FontSemibold,
+				FontSize = 12,
+				CharacterSpacing = 1,
+				Margin = new Thickness(2, list.Children.Count == 0 ? 0 : 4, 0, 0),
+			}.SetColor(Label.TextColorProperty, Theme.TextSecondary));
+
+			var flex = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap, Direction = Microsoft.Maui.Layouts.FlexDirection.Row };
+			foreach (var option in options)
+			{
+				bool isSelected = option == selected;
+				var label = new Label
+				{
+					Text = option,
+					FontSize = 14,
+					LineBreakMode = LineBreakMode.NoWrap,
+					FontFamily = isSelected ? Theme.FontSemibold : Theme.FontRegular,
+				}.SetColor(Label.TextColorProperty, isSelected ? Theme.OnAccent : Theme.TextPrimary);
+				var chip = new Border
+				{
+					StrokeShape = new RoundRectangle { CornerRadius = 16 },
+					StrokeThickness = isSelected ? 0 : 1,
+					Padding = new Thickness(14, 6),
+					Margin = new Thickness(0, 0, 6, 6),
+					Content = label,
+				}.SetColor(Border.StrokeProperty, Theme.Outline)
+				 .SetColor(BackgroundColorProperty, isSelected ? Theme.Accent : Theme.Surface);
+				FlexLayout.SetShrink(chip, 0);   // FlexLayout shrinks items by default, which cut off the last letter
+				chip.OnTapped(() => Finish(tcs, option, v));
+				SemanticProperties.SetDescription(chip, option);
+				flex.Children.Add(chip);
+			}
+			list.Children.Add(flex);
+		}
+
+		_body.Children.Add(new ScrollView
+		{
+			Content = list,
+			MaximumHeightRequest = Math.Max(300, (Height > 0 ? Height : 800) * 0.8),
+		});
+		_ = OpenAsync();
+		return tcs.Task;
+	}
+
 	/// <summary>Shows a message with Cancel/confirm buttons; returns true when confirmed.</summary>
 	public Task<bool> ShowConfirmAsync(string title, string message, string confirmText, bool destructive = false)
 	{

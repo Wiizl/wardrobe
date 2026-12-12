@@ -60,6 +60,7 @@
                         <Label Text="Name" FontFamily="OpenSansSemibold" FontSize="14" />
                         <Border x:Name="NameBorder" Style="{StaticResource FieldBorder}">
                             <Entry x:Name="NameEntry"
+                                   Keyboard="Text"
                                    TextChanged="OnNameChanged"
                                    Focused="OnNameFocusChanged"
                                    Unfocused="OnNameFocusChanged"
@@ -97,6 +98,18 @@
                                                    Grid.Column="1"
                                                    InputTransparent="True" />
                         </Grid>
+
+                        <Label Text="Notes" FontFamily="OpenSansSemibold" FontSize="14" Margin="0,12,0,0" />
+                        <Border Style="{StaticResource FieldBorder}" Padding="10,4">
+                            <Editor x:Name="NotesEditor"
+                                    Keyboard="Text"
+                                    AutoSize="TextChanges"
+                                    MinimumHeightRequest="88"
+                                    MaxLength="1000"
+                                    Placeholder="Optional: size, care instructions, where it came from..."
+                                    Focused="OnNotesFocusChanged"
+                                    Unfocused="OnNotesFocusChanged" />
+                        </Border>
                     </VerticalStackLayout>
                 </Border>
 

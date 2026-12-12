@@ -10,7 +10,6 @@ public partial class ItemEditPage : ContentPage
 	readonly WardrobeStore _store;
 	readonly ClothingItem _item;      // working copy
 	readonly bool _isNew;
-	readonly List<string> _types;
 	string? _pendingImagePath;        // resized image not yet saved
 	bool _busy;
 
@@ -27,15 +26,13 @@ public partial class ItemEditPage : ContentPage
 
 		NameEntry.Text = _item.Name;
 
-		_types = ClothingTypes.All.ToList();
-		if (!string.IsNullOrWhiteSpace(_item.Type) && !_types.Contains(_item.Type))
-			_types.Insert(0, _item.Type);
 		TypeField.Text = _item.Type;
 
 		ColorPicker.SelectedColor = _item.Color;
 		UpdateColorName();
 
 		AtBottomSwitch.IsToggled = _item.IsAtBottom;
+		NotesEditor.Text = _item.Notes;
 
 		WardrobeChips.SetItems(store.Wardrobes.Select(w => (w.Id, w.Name)), _item.WardrobeId);
 		WardrobeChips.IsVisible = store.Wardrobes.Count > 1;
@@ -67,12 +64,36 @@ public partial class ItemEditPage : ContentPage
 
 	async void OnTypeTapped(object? sender, EventArgs e)
 	{
-		var index = await Sheet.ShowOptionsAsync("Type", _types, _types.IndexOf(TypeField.Text));
-		if (index is { } i)
+		var type = await Sheet.ShowChipGroupsAsync("Type", TypeGroups(), TypeField.Text);
+		if (type is not null)
 		{
-			TypeField.Text = _types[i];
+			TypeField.Text = type;
 			ClearError(Field.Type);
 		}
+	}
+
+	/// <summary>The type picker's groups: the types used most so far first, then every type by category.</summary>
+	List<(string, IReadOnlyList<string>)> TypeGroups()
+	{
+		var groups = new List<(string, IReadOnlyList<string>)>();
+
+		var mostUsed = _store.Data.Items
+			.Where(i => !string.IsNullOrWhiteSpace(i.Type))
+			.GroupBy(i => i.Type)
+			.OrderByDescending(g => g.Count())
+			.ThenBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase)
+			.Take(6)
+			.Select(g => g.Key)
+			.ToList();
+		// a type that is no longer in the list (older data) stays choosable
+		if (!string.IsNullOrWhiteSpace(_item.Type) && !ClothingTypes.All.Contains(_item.Type) && !mostUsed.Contains(_item.Type))
+			mostUsed.Insert(0, _item.Type);
+		if (mostUsed.Count > 0)
+			groups.Add(("Most used", mostUsed));
+
+		foreach (var (group, types) in ClothingTypes.Groups)
+			groups.Add((group, types));
+		return groups;
 	}
 
 	void OnColorChanged(object? sender, EventArgs e)
@@ -86,6 +107,8 @@ public partial class ItemEditPage : ContentPage
 		if (!string.IsNullOrWhiteSpace(e.NewTextValue))
 			ClearError(Field.Name);
 	}
+
+	void OnNotesFocusChanged(object? sender, FocusEventArgs e) => ViewHelpers.OutlineParentOnFocus(sender, e);
 
 	void OnNameFocusChanged(object? sender, FocusEventArgs e)
 	{
@@ -186,6 +209,7 @@ public partial class ItemEditPage : ContentPage
 		_item.Color = ColorPicker.SelectedColor;
 		_item.Type = TypeField.Text;
 		_item.IsAtBottom = AtBottomSwitch.IsToggled;
+		_item.Notes = NotesEditor.Text?.Trim() ?? "";
 
 		SetBusy(true);
 		try
