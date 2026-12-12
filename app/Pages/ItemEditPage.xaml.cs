@@ -261,7 +261,7 @@ public partial class ItemEditPage : ContentPage
 		ErrorLabel.Text = _errors.Count switch
 		{
 			0 => "",
-			> 1 => "Please fill in the fields marked in red.",
+			> 1 => "Please fill in the highlighted fields.",
 			_ => _errors.First() switch
 			{
 				Field.Photo => "Please add a photo.",

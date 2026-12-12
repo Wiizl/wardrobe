@@ -1,4 +1,5 @@
 ﻿using Android.App;
+using Microsoft.Maui.Platform;
 using Android.Content.PM;
 using Android.Content.Res;
 using Android.OS;
@@ -42,7 +43,7 @@ public class MainActivity : MauiAppCompatActivity
 	}
 
 	/// <summary>Match the status/navigation bars to the app background (colors from Colors.xaml).</summary>
-	void ApplySystemBars()
+	public void ApplySystemBars()
 	{
 		var window = Window;
 		if (window is null)
@@ -54,7 +55,7 @@ public class MainActivity : MauiAppCompatActivity
 		// and the page background shows through the bars.
 		if (!OperatingSystem.IsAndroidVersionAtLeast(35))
 		{
-			var color = Android.Graphics.Color.ParseColor(dark ? "#0F1115" : "#F5F6FA");
+			var color = Wardrobe.Controls.Theme.Get(Wardrobe.Controls.Theme.Background, dark).ToPlatform();
 			window.SetStatusBarColor(color);
 			window.SetNavigationBarColor(color);
 		}

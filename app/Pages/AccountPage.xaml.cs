@@ -16,6 +16,7 @@ public partial class AccountPage : ContentPage
 		_sync = sync;
 		_store = store;
 		InitializeComponent();
+		SchemeChips.SetItems([(ColorSchemes.Red, "Red"), (ColorSchemes.Classic, "Classic")], ColorSchemes.Current);
 	}
 
 	protected override async void OnAppearing()
@@ -139,6 +140,14 @@ public partial class AccountPage : ContentPage
 			return;
 		}
 		using (BusyScope()) await _sync.UploadAsync();
+	}
+
+	async void OnSchemeChanged(object? sender, string scheme)
+	{
+		if (scheme == ColorSchemes.Current)
+			return;
+		await _store.SetColorSchemeAsync(scheme);   // also backs it up
+		App.Reload("account");                     // rebuilds the tabs in the new colors, back on this one
 	}
 
 	async void OnRestoreClicked(object? sender, EventArgs e)

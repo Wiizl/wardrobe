@@ -20,7 +20,7 @@ public partial class SplashPage : ContentPage
         Logo.WidthRequest = Logo.HeightRequest = Math.Min(Root.Width * 0.94, Root.Height * 0.7);
 
         bool dark = Application.Current?.RequestedTheme == AppTheme.Dark;
-        Wipe.Color = Color.FromArgb(dark ? "#0F1115" : "#F5F6FA");   // BackgroundDark / BackgroundLight
+        Wipe.Color = Controls.Theme.Get(Controls.Theme.Background, dark);
 
         Logo.Scale = 0.85;
         Play();
@@ -46,11 +46,13 @@ public partial class SplashPage : ContentPage
         GoToApp();
     }
 
-    void GoToApp()
+    async void GoToApp()
     {
         if (_done) return;
         _done = true;
-        var window = Application.Current?.Windows.FirstOrDefault();
-        if (window != null) window.Page = new AppShell();
+        // the data file holds the color scheme (it may differ from the cached one, e.g. after a restore elsewhere)
+        var store = IPlatformApplication.Current?.Services.GetService<Services.WardrobeStore>();
+        if (store is not null) await store.InitializeAsync();
+        App.Reload();
     }
 }

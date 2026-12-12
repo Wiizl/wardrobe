@@ -10,4 +10,7 @@ public sealed class WardrobeData
 
 	public List<WardrobeDefinition> Wardrobes { get; set; } = [];
 	public List<ClothingItem> Items { get; set; } = [];
+
+	/// <summary>App colors: "red" (matches the splash) or "classic". Backed up with the rest so a new phone looks the same.</summary>
+	public string ColorScheme { get; set; } = ColorSchemes.Red;
 }

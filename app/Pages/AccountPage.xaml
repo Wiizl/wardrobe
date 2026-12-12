@@ -101,6 +101,16 @@
                     <Button Text="Log out" Style="{StaticResource DangerButton}" Clicked="OnLogoutClicked" />
                 </VerticalStackLayout>
 
+                <!-- ===== appearance (always shown) ===== -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Colors" Style="{StaticResource SectionLabel}" />
+                        <controls:ChipGroup x:Name="SchemeChips" SelectionChanged="OnSchemeChanged" />
+                        <Label Style="{StaticResource SecondaryLabel}"
+                               Text="Saved with your backup, so a new phone looks the same." />
+                    </VerticalStackLayout>
+                </Border>
+
             </VerticalStackLayout>
         </ScrollView>
 

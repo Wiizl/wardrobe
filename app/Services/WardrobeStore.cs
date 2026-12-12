@@ -201,6 +201,22 @@ public sealed class WardrobeStore(IImageResizer resizer)
 		Changed?.Invoke();
 	}
 
+	public async Task SetColorSchemeAsync(string scheme)
+	{
+		await InitializeAsync();
+		await _lock.WaitAsync();
+		try
+		{
+			Data.ColorScheme = scheme;
+			await PersistAsync();
+		}
+		finally
+		{
+			_lock.Release();
+		}
+		Changed?.Invoke();
+	}
+
 	public int CountItems(string wardrobeId) => Data.Items.Count(i => i.WardrobeId == wardrobeId);
 
 	/// <summary>The data file's current content plus the photo file names it uses (for uploading a backup).</summary>
