@@ -1,12 +1,12 @@
 namespace Wardrobe;
 
 /// <summary>
-/// App color schemes. "Classic" is the palette in Colors.xaml; "Red" matches the splash screen
+/// App color schemes. "System" is the palette in Colors.xaml (plain, follows the phone's light/dark mode); "Red" matches the splash screen
 /// (near-black with a burgundy tint, crimson accent, cream text). The scheme is read once when the palette loads.
 /// </summary>
 public static class ColorSchemes
 {
-	public const string Classic = "classic";
+	public const string SystemTheme = "system";
 	public const string Red = "red";
 
 	const string PreferenceKey = "color_scheme";

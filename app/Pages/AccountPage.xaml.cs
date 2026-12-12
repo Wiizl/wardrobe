@@ -16,7 +16,7 @@ public partial class AccountPage : ContentPage
 		_sync = sync;
 		_store = store;
 		InitializeComponent();
-		SchemeChips.SetItems([(ColorSchemes.Red, "Red"), (ColorSchemes.Classic, "Classic")], ColorSchemes.Current);
+		SystemThemeSwitch.IsOn = ColorSchemes.Current == ColorSchemes.SystemTheme;
 	}
 
 	protected override async void OnAppearing()
@@ -142,10 +142,12 @@ public partial class AccountPage : ContentPage
 		using (BusyScope()) await _sync.UploadAsync();
 	}
 
-	async void OnSchemeChanged(object? sender, string scheme)
+	async void OnSystemThemeToggled(object? sender, bool useSystem)
 	{
+		var scheme = useSystem ? ColorSchemes.SystemTheme : ColorSchemes.Red;
 		if (scheme == ColorSchemes.Current)
 			return;
+		await Task.Delay(200);                       // let the knob finish sliding
 		await _store.SetColorSchemeAsync(scheme);   // also backs it up
 		App.Reload("account");                     // rebuilds the tabs in the new colors, back on this one
 	}

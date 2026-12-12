@@ -103,12 +103,14 @@
 
                 <!-- ===== appearance (always shown) ===== -->
                 <Border Style="{StaticResource Card}">
-                    <VerticalStackLayout Spacing="12">
-                        <Label Text="Colors" Style="{StaticResource SectionLabel}" />
-                        <controls:ChipGroup x:Name="SchemeChips" SelectionChanged="OnSchemeChanged" />
-                        <Label Style="{StaticResource SecondaryLabel}"
-                               Text="Saved with your backup, so a new phone looks the same." />
-                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="Use system theme" FontFamily="OpenSansSemibold" FontSize="16" />
+                            <Label Style="{StaticResource SecondaryLabel}"
+                                   Text="Plain colors instead of red. Saved with your backup." />
+                        </VerticalStackLayout>
+                        <controls:LabeledSwitch x:Name="SystemThemeSwitch" Grid.Column="1" Toggled="OnSystemThemeToggled" />
+                    </Grid>
                 </Border>
 
             </VerticalStackLayout>
