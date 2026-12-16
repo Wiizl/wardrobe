@@ -155,25 +155,8 @@ public partial class ItemEditPage : ContentPage
 		}
 	}
 
-	async void OnTakePhotoClicked(object? sender, EventArgs e)
-	{
-		try
-		{
-			if (!MediaPicker.Default.IsCaptureSupported)
-			{
-				await Sheet.ShowMessageAsync("No camera", "This device has no camera.");
-				return;
-			}
-			if (await Permissions.RequestAsync<Permissions.Camera>() != PermissionStatus.Granted)
-				return;
-
-			await ImportAsync(await MediaPicker.Default.CapturePhotoAsync());
-		}
-		catch (Exception ex)
-		{
-			await Sheet.ShowMessageAsync("Couldn't take photo", ex.Message);
-		}
-	}
+	async void OnTakePhotoClicked(object? sender, EventArgs e) =>
+		await ImportAsync(await PhotoCapture.TakePhotoAsync(Sheet));
 
 	async Task ImportAsync(FileResult? file)
 	{

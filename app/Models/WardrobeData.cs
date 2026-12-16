@@ -11,6 +11,9 @@ public sealed class WardrobeData
 	public List<WardrobeDefinition> Wardrobes { get; set; } = [];
 	public List<ClothingItem> Items { get; set; } = [];
 
+	/// <summary>Things you don't own but might buy later (the Saved tab).</summary>
+	public List<SavedItem> Saved { get; set; } = [];
+
 	/// <summary>App colors: "red" (matches the splash, default) or "system". Backed up with the rest so a new phone looks the same.</summary>
 	public string ColorScheme { get; set; } = ColorSchemes.Red;
 }

@@ -16,6 +16,10 @@
                       Icon="tab_search.png"
                       ContentTemplate="{DataTemplate pages:SearchPage}"
                       Route="search" />
+        <ShellContent Title="Saved"
+                      Icon="tab_saved.png"
+                      ContentTemplate="{DataTemplate pages:SavedPage}"
+                      Route="saved" />
         <ShellContent Title="Backup"
                       Icon="tab_account.png"
                       ContentTemplate="{DataTemplate pages:AccountPage}"

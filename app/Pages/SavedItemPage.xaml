@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Wardrobe.Controls"
+             x:Class="Wardrobe.Pages.SavedItemPage"
+             SafeAreaEdges="Container">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <controls:PageHeader x:Name="Header"
+                             ShowBack="True"
+                             ActionIsDestructive="True"
+                             BackTapped="OnBackTapped"
+                             ActionTapped="OnDeleteClicked" />
+
+        <ScrollView x:Name="Scroller" Grid.Row="1">
+            <VerticalStackLayout Padding="20,4,20,24" Spacing="16">
+
+                <!-- Photo -->
+                <Border Style="{StaticResource Card}" Padding="12">
+                    <VerticalStackLayout Spacing="12">
+                        <Border HeightRequest="320"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 14"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceVariantLight}, Dark={StaticResource SurfaceVariantDark}}">
+                            <Image x:Name="PhotoImage" Aspect="AspectFit" />
+                        </Border>
+                        <Button Text="Retake photo"
+                                Style="{StaticResource TonalButton}"
+                                Clicked="OnRetakeClicked" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Notes -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Notes" Style="{StaticResource SectionLabel}" Margin="0,0,0,4" />
+                        <Border Style="{StaticResource FieldBorder}" Padding="10,4">
+                            <Editor x:Name="NotesEditor"
+                                    Keyboard="Text"
+                                    AutoSize="TextChanges"
+                                    MinimumHeightRequest="120"
+                                    MaxLength="1000"
+                                    Placeholder="Store, price, size, what it would go with..."
+                                    Focused="OnNotesFocusChanged"
+                                    Unfocused="OnNotesFocusChanged" />
+                        </Border>
+                        <Label Text="The first line is shown as the title in the list."
+                               Style="{StaticResource SecondaryLabel}"
+                               FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Sticky save bar -->
+        <Border Grid.Row="2"
+                StrokeThickness="0"
+                Padding="20,12,20,16"
+                BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+            <Button x:Name="SaveButton" Text="Save" Clicked="OnSaveClicked" />
+        </Border>
+
+        <Grid x:Name="Busy"
+              Grid.RowSpan="3"
+              IsVisible="False"
+              BackgroundColor="{AppThemeBinding Light={StaticResource ScrimLight}, Dark={StaticResource ScrimDark}}">
+            <ActivityIndicator IsRunning="True" HorizontalOptions="Center" VerticalOptions="Center" />
+        </Grid>
+
+        <controls:BottomSheet x:Name="Sheet" Grid.RowSpan="3" />
+    </Grid>
+</ContentPage>

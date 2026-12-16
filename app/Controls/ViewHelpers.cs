@@ -56,6 +56,7 @@ public static class Icons
 	public const string ChevronRight = "M9,5 L16,12 L9,19";
 	public const string Plus = "M12,5 L12,19 M5,12 L19,12";
 	public const string Check = "M5,12.5 L10,17.5 L19,7";
+	public const string Camera = "M4,8 L7.5,8 L9,5.5 L15,5.5 L16.5,8 L20,8 L20,18.5 L4,18.5 Z M12,10 A3.25,3.25 0 1 1 11.99,10 Z";
 
 	static readonly PathGeometryConverter Converter = new();
 

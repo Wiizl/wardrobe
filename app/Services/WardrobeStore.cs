@@ -26,7 +26,10 @@ public sealed class WardrobeStore(IImageResizer resizer)
 
 	public IReadOnlyList<WardrobeDefinition> Wardrobes => Data.Wardrobes;
 
-	public bool IsEmpty => Data.Items.Count == 0;
+	public bool IsEmpty => Data.Items.Count == 0 && Data.Saved.Count == 0;
+
+	/// <summary>Saved items, newest first.</summary>
+	public List<SavedItem> GetSavedItems() => Data.Saved.OrderByDescending(s => s.SavedAt).ToList();
 
 	public string SelectedWardrobeId
 	{
@@ -106,11 +109,8 @@ public sealed class WardrobeStore(IImageResizer resizer)
 			string? oldImage = null;
 			if (pendingImagePath is not null)
 			{
-				Directory.CreateDirectory(ImagesDirectory);
-				var fileName = Guid.NewGuid().ToString("N") + System.IO.Path.GetExtension(pendingImagePath);
-				File.Move(pendingImagePath, System.IO.Path.Combine(ImagesDirectory, fileName));
 				oldImage = item.ImageFileName;
-				item.ImageFileName = fileName;
+				item.ImageFileName = KeepPendingImage(pendingImagePath);
 			}
 
 			var index = Data.Items.FindIndex(i => i.Id == item.Id);
@@ -140,6 +140,55 @@ public sealed class WardrobeStore(IImageResizer resizer)
 			Data.Items.Remove(item);
 			await PersistAsync();
 			DeleteImageFile(item.ImageFileName);
+		}
+		finally
+		{
+			_lock.Release();
+		}
+		Changed?.Invoke();
+	}
+
+	/// <summary>Adds or updates a saved item. <paramref name="pendingImagePath"/> replaces its photo if set.</summary>
+	public async Task SaveSavedItemAsync(SavedItem saved, string? pendingImagePath)
+	{
+		await InitializeAsync();
+		await _lock.WaitAsync();
+		try
+		{
+			string? oldImage = null;
+			if (pendingImagePath is not null)
+			{
+				oldImage = saved.ImageFileName;
+				saved.ImageFileName = KeepPendingImage(pendingImagePath);
+			}
+
+			var index = Data.Saved.FindIndex(s => s.Id == saved.Id);
+			if (index >= 0)
+				Data.Saved[index] = saved;
+			else
+				Data.Saved.Add(saved);
+
+			await PersistAsync();
+			DeleteImageFile(oldImage);
+		}
+		finally
+		{
+			_lock.Release();
+		}
+		Changed?.Invoke();
+	}
+
+	public async Task DeleteSavedItemAsync(string id)
+	{
+		await _lock.WaitAsync();
+		try
+		{
+			var saved = Data.Saved.FirstOrDefault(s => s.Id == id);
+			if (saved is null)
+				return;
+			Data.Saved.Remove(saved);
+			await PersistAsync();
+			DeleteImageFile(saved.ImageFileName);
 		}
 		finally
 		{
@@ -228,7 +277,10 @@ public sealed class WardrobeStore(IImageResizer resizer)
 		try
 		{
 			var json = JsonSerializer.Serialize(Data, WardrobeJsonContext.Default.WardrobeData);
-			var images = Data.Items.Select(i => i.ImageFileName).OfType<string>().ToHashSet();
+			var images = Data.Items.Select(i => i.ImageFileName)
+				.Concat(Data.Saved.Select(s => s.ImageFileName))
+				.OfType<string>()
+				.ToHashSet();
 			return (json, images);
 		}
 		finally
@@ -327,6 +379,15 @@ public sealed class WardrobeStore(IImageResizer resizer)
 			await JsonSerializer.SerializeAsync(stream, Data, WardrobeJsonContext.Default.WardrobeData);
 		}
 		File.Move(tmp, DataFilePath, overwrite: true);
+	}
+
+	/// <summary>Moves a resized photo from the temporary folder into the images folder; returns its new file name.</summary>
+	static string KeepPendingImage(string pendingImagePath)
+	{
+		Directory.CreateDirectory(ImagesDirectory);
+		var fileName = Guid.NewGuid().ToString("N") + System.IO.Path.GetExtension(pendingImagePath);
+		File.Move(pendingImagePath, System.IO.Path.Combine(ImagesDirectory, fileName));
+		return fileName;
 	}
 
 	static void DeleteImageFile(string? fileName)

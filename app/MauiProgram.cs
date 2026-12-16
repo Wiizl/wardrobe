@@ -34,6 +34,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<CloudSync>();
 		builder.Services.AddTransient<MainPage>();
 		builder.Services.AddTransient<SearchPage>();
+		builder.Services.AddTransient<SavedPage>();
 		builder.Services.AddTransient<AccountPage>();
 
 #if DEBUG

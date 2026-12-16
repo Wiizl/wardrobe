@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Wardrobe.Controls"
+             xmlns:models="clr-namespace:Wardrobe.Models"
+             x:Class="Wardrobe.Pages.SavedPage"
+             SafeAreaEdges="Container">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <controls:PageHeader x:Name="Header" Title="Saved" />
+
+        <CollectionView x:Name="ListView"
+                        Grid.Row="1"
+                        VerticalScrollBarVisibility="Never"
+                        SelectionMode="None"
+                        Margin="20,0">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+            <!-- room for the floating button -->
+            <CollectionView.Footer>
+                <BoxView HeightRequest="110" Color="Transparent" />
+            </CollectionView.Footer>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="24,80" Spacing="8" HorizontalOptions="Center">
+                    <Label Text="Nothing saved yet"
+                           FontFamily="OpenSansSemibold"
+                           FontSize="18"
+                           HorizontalOptions="Center" />
+                    <Label Text="Seen something you might buy later? Take a photo and note the store, price or what it would go with."
+                           Style="{StaticResource SecondaryLabel}"
+                           HorizontalTextAlignment="Center"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:SavedItem">
+                    <Border Style="{StaticResource Card}" Padding="10">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnItemTapped" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="76,*,Auto" ColumnSpacing="14">
+                            <Border WidthRequest="76"
+                                    HeightRequest="76"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 14"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceVariantLight}, Dark={StaticResource SurfaceVariantDark}}">
+                                <Image Source="{Binding ImagePath}" Aspect="AspectFill" />
+                            </Border>
+
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                                <Label Text="{Binding Title}"
+                                       FontFamily="OpenSansSemibold"
+                                       FontSize="16"
+                                       MaxLines="1"
+                                       LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding MoreNotes}"
+                                       IsVisible="{Binding HasMoreNotes}"
+                                       Style="{StaticResource SecondaryLabel}"
+                                       FontSize="13"
+                                       MaxLines="1"
+                                       LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding SavedText}"
+                                       Style="{StaticResource SecondaryLabel}"
+                                       FontSize="13"
+                                       MaxLines="1" />
+                            </VerticalStackLayout>
+
+                            <Path Grid.Column="2"
+                                  Data="M9,5 L16,12 L9,19"
+                                  WidthRequest="24"
+                                  HeightRequest="24"
+                                  VerticalOptions="Center"
+                                  StrokeThickness="2"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  Stroke="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Floating "Take photo" button -->
+        <Border x:Name="AddButton"
+                Grid.Row="1"
+                HorizontalOptions="End"
+                VerticalOptions="End"
+                Margin="20,0,20,28"
+                Padding="20,0,24,0"
+                HeightRequest="56"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 28"
+                BackgroundColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}"
+                SemanticProperties.Description="Take a photo of something to save">
+            <Border.Shadow>
+                <Shadow Brush="#40000000" Offset="0,6" Radius="18" Opacity="1" />
+            </Border.Shadow>
+            <HorizontalStackLayout x:Name="AddButtonContent" Spacing="8" VerticalOptions="Center" />
+        </Border>
+
+        <Grid x:Name="Busy"
+              Grid.RowSpan="2"
+              IsVisible="False"
+              BackgroundColor="{AppThemeBinding Light={StaticResource ScrimLight}, Dark={StaticResource ScrimDark}}">
+            <ActivityIndicator IsRunning="True" HorizontalOptions="Center" VerticalOptions="Center" />
+        </Grid>
+
+        <controls:BottomSheet x:Name="Sheet" Grid.RowSpan="2" />
+    </Grid>
+</ContentPage>
